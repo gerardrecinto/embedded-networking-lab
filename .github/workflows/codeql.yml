@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+name: codeql
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule: [{ cron: "17 6 * * 1" }]
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  analyze:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with: { languages: "c-cpp,python" }
+      - run: sudo apt-get update && sudo apt-get install -y libgtest-dev && cmake -S . -B build && cmake --build build -j4
+      - uses: github/codeql-action/analyze@v3

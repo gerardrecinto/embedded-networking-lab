@@ -1,0 +1,2 @@
+# DeprecatedOrUnsafeBufferHandling asks for C11 Annex K (memcpy_s), which glibc does not ship.
+Checks: 'clang-analyzer-*,bugprone-*,performance-*,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,-bugprone-easily-swappable-parameters,-bugprone-reserved-identifier,-performance-enum-size'
