@@ -1,0 +1,9 @@
+$ s08_checksum bug
+len=29 rejected
+len=31 rejected
+len=33 rejected
+mode=bug datagrams=32 rejected=16
+PASS: receiver rejects odd lengths
+$ s08_checksum fix
+mode=fix datagrams=32 rejected=0
+PASS: every datagram accepted

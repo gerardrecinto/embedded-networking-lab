@@ -1,0 +1,32 @@
+PASS: baseline connect works
+
+## break: drop inbound TCP 7000
+
+## symptom
+$ echo_once 10.0.2.2 3500
+t=412.614 level=warn event=connect_failed attempt=1 error="Connection timed out"
+t=412.614 level=error event=gave_up attempts=1
+(exit 2)
+PASS: connect times out instead of hanging
+
+## debug
+$ tcpdump -nn -r /src/results/scenarios/01_tcp_timeout/syn-retransmit.pcap tcp port 7000
+reading from file /src/results/scenarios/01_tcp_timeout/syn-retransmit.pcap, link-type EN10MB (Ethernet), snapshot length 262144
+23:33:09.608937 IP 10.0.1.2.53638 > 10.0.2.2.7000: Flags [S], seq 1396664521, win 64240, options [mss 1460,sackOK,TS val 1413467765 ecr 0,nop,wscale 10], length 0
+23:33:10.641402 IP 10.0.1.2.53638 > 10.0.2.2.7000: Flags [S], seq 1396664521, win 64240, options [mss 1460,sackOK,TS val 1413468798 ecr 0,nop,wscale 10], length 0
+23:33:11.666651 IP 10.0.1.2.53638 > 10.0.2.2.7000: Flags [S], seq 1396664521, win 64240, options [mss 1460,sackOK,TS val 1413469823 ecr 0,nop,wscale 10], length 0
+23:33:12.689490 IP 10.0.1.2.53638 > 10.0.2.2.7000: Flags [S], seq 1396664521, win 64240, options [mss 1460,sackOK,TS val 1413470846 ecr 0,nop,wscale 10], length 0
+$ s ss -ltn
+State  Recv-Q Send-Q Local Address:Port Peer Address:Port
+LISTEN 0      4096               *:7000            *:*   
+$ s nft list ruleset
+table ip lab {
+	chain in {
+		type filter hook input priority filter; policy accept;
+		tcp dport 7000 counter packets 5 bytes 300 drop
+	}
+}
+PASS: capture shows SYN retransmits with no SYN-ACK
+
+## fix: remove the drop rule
+PASS: connect recovers

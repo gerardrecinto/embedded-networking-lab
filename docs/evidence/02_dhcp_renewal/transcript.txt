@@ -1,0 +1,47 @@
+
+## baseline: discover, offer, request, ack
+PASS: lease acquired
+
+## break 1: server firewall drops unicast to UDP 67
+
+## symptom: the lease survives, so nobody notices
+$ grep udhcpc /src/results/scenarios/02_dhcp_renewal/udhcpc.log
+udhcpc: started, v1.37.0
+udhcpc: deconfig ip= lease=
+udhcpc: broadcasting discover
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 10.0.3.51, server 10.0.3.1
+udhcpc: lease of 10.0.3.51 obtained from 10.0.3.1, lease time 120
+udhcpc: bound ip=10.0.3.51 lease=120
+udhcpc: sending renew to server 10.0.3.1
+udhcpc: broadcasting renew
+udhcpc: lease of 10.0.3.51 obtained from 10.0.3.1, lease time 120
+udhcpc: renew ip=10.0.3.51 lease=120
+$ s nft list chain ip lab in
+table ip lab {
+	chain in {
+		type filter hook prerouting priority raw; policy accept;
+		ip daddr 10.0.3.1 udp dport 67 counter packets 1 bytes 328 drop
+	}
+}
+PASS: unicast renew lost, client fell back to broadcast
+
+## break 2: broadcast is blocked too (what a relay or another subnet looks like)
+$ tail -n 4 /src/results/scenarios/02_dhcp_renewal/udhcpc.log
+udhcpc: lease of 10.0.3.51 obtained from 10.0.3.1, lease time 120
+udhcpc: renew ip=10.0.3.51 lease=120
+udhcpc: sending renew to server 10.0.3.1
+udhcpc: broadcasting renew
+PASS: renewal gets no ACK, lease will expire
+
+## fix: allow DHCP to the server
+PASS: renewal ACKed
+$ tail -n 8 /src/results/scenarios/02_dhcp_renewal/dnsmasq.log
+Dec 29 23:33:28 dnsmasq-dhcp[113]: 830471532 sent size:  1 option: 53 message-type  5
+Dec 29 23:33:28 dnsmasq-dhcp[113]: 830471532 sent size:  4 option: 54 server-identifier  10.0.3.1
+Dec 29 23:33:28 dnsmasq-dhcp[113]: 830471532 sent size:  4 option: 51 lease-time  2m
+Dec 29 23:33:28 dnsmasq-dhcp[113]: 830471532 sent size:  4 option: 58 T1  55s
+Dec 29 23:33:28 dnsmasq-dhcp[113]: 830471532 sent size:  4 option: 59 T2  1m40s
+Dec 29 23:33:28 dnsmasq-dhcp[113]: 830471532 sent size:  4 option:  1 netmask  255.255.255.0
+Dec 29 23:33:28 dnsmasq-dhcp[113]: 830471532 sent size:  4 option: 28 broadcast  10.0.3.255
+Dec 29 23:33:28 dnsmasq-dhcp[113]: 830471532 sent size:  4 option:  3 router  10.0.3.1

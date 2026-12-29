@@ -1,0 +1,5 @@
+$ s12_performance bug
+mode=bug flows=20000 packets=100000 ns_per_packet=1591
+$ s12_performance fix
+mode=fix flows=20000 packets=100000 ns_per_packet=3
+PASS: hash lookup is 530x faster per packet

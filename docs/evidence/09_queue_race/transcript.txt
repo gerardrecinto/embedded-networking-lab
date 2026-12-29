@@ -1,0 +1,12 @@
+$ s09_queue_race bug
+WARNING: ThreadSanitizer: data race (pid=619)
+  Read of size 4 at 0xaaaab8d27e60 by thread T2:
+    #0 operator() /src/scenarios/09_queue_race/s09_queue_race.cpp:23 (s09_queue_race+0x176c) (BuildId: c389a47179e9ffb78af2cfef3971c45f233265f0)
+    #1 __invoke_impl<void, main(int, char**)::<lambda()> > /usr/include/c++/14/bits/invoke.h:61 (s09_queue_race+0x1fd0) (BuildId: c389a47179e9ffb78af2cfef3971c45f233265f0)
+    #2 __invoke<main(int, char**)::<lambda()> > /usr/include/c++/14/bits/invoke.h:96 (s09_queue_race+0x1f18) (BuildId: c389a47179e9ffb78af2cfef3971c45f233265f0)
+    #3 _M_invoke<0> /usr/include/c++/14/bits/std_thread.h:301 (s09_queue_race+0x1e58) (BuildId: c389a47179e9ffb78af2cfef3971c45f233265f0)
+    #4 operator() /usr/include/c++/14/bits/std_thread.h:308 (s09_queue_race+0x1df8) (BuildId: c389a47179e9ffb78af2cfef3971c45f233265f0)
+PASS: ThreadSanitizer names the race
+$ s09_queue_race fix
+mode=fix pushed=4000 stored=4000
+PASS: locked queue is clean
