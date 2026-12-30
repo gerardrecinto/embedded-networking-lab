@@ -12,11 +12,11 @@ cleanup() {
     ip netns del sta 2>/dev/null || true; modprobe -r mac80211_hwsim 2>/dev/null || true; rm -rf "$W"
 }
 trap cleanup EXIT
-trap 'echo "FAIL: line $LINENO: $BASH_COMMAND" >&2; tail -n 30 "$OUT"/*.log >&2; iw dev >&2; rfkill list >&2; dmesg | tail -n 15 >&2' ERR
+trap 'echo "FAIL: line $LINENO: $BASH_COMMAND" >&2; tail -n 30 "$OUT"/*.log >&2; iw dev >&2; rfkill list >&2 || true; dmesg | tail -n 15 >&2' ERR
 modprobe mac80211_hwsim radios=2
 sleep 1
-# the two interfaces the simulator just created
-mapfile -t RADIOS < <(for n in /sys/class/net/*; do [[ $(readlink -f "$n/device") == *hwsim* ]] && basename "$n"; done)
+# the two radios just created; hwsim0 is the monitor tap and has no phy80211
+mapfile -t RADIOS < <(for n in /sys/class/net/*; do [ -e "$n/phy80211" ] && [[ $(readlink -f "$n/device") == *hwsim* ]] && basename "$n"; done)
 [ "${#RADIOS[@]}" -ge 2 ] || { echo "FAIL: expected 2 simulated radios, found ${#RADIOS[@]}" >&2; exit 1; }
 AP=${RADIOS[0]}; STA=${RADIOS[1]}
 PHY=$(cat "/sys/class/net/$STA/phy80211/name")
