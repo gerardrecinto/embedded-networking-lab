@@ -1,0 +1,324 @@
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x411fd070]
+[    0.000000] Linux version 6.12.122+deb13-arm64 (debian-kernel@lists.debian.org) (aarch64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 SMP Debian 6.12.122-1 (2026-12-15)
+[    0.000000] KASLR enabled
+[    0.000000] random: crng init done
+[    0.000000] Machine model: linux,dummy-virt
+[    0.000000] efi: UEFI not found.
+[    0.000000] OF: reserved mem: Reserved memory: No reserved-memory node in the DT
+[    0.000000] NUMA: Faking a node at [mem 0x0000000040000000-0x000000006fffffff]
+[    0.000000] NODE_DATA(0) allocated [mem 0x6fe7d1c0-0x6fe808ff]
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000040000000-0x000000006fffffff]
+[    0.000000]   DMA32    empty
+[    0.000000]   Normal   empty
+[    0.000000]   Device   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000040000000-0x000000006fffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000040000000-0x000000006fffffff]
+[    0.000000] cma: Reserved 64 MiB at 0x000000006b200000 on node -1
+[    0.000000] psci: probing for conduit method from DT.
+[    0.000000] psci: PSCIv1.1 detected in firmware.
+[    0.000000] psci: Using standard PSCI v0.2 function IDs
+[    0.000000] psci: Trusted OS migration not required
+[    0.000000] psci: SMC Calling Convention v1.0
+[    0.000000] percpu: Embedded 34 pages/cpu s101592 r8192 d29480 u139264
+[    0.000000] Detected PIPT I-cache on CPU0
+[    0.000000] CPU features: detected: Spectre-v2
+[    0.000000] CPU features: detected: Spectre-v3a
+[    0.000000] CPU features: detected: Spectre-v4
+[    0.000000] CPU features: detected: Spectre-BHB
+[    0.000000] CPU features: kernel page table isolation forced ON by KASLR
+[    0.000000] CPU features: detected: Kernel page table isolation (KPTI)
+[    0.000000] CPU features: detected: ARM erratum 834220
+[    0.000000] CPU features: detected: ARM erratum 1742098
+[    0.000000] CPU features: detected: ARM erratum 832075
+[    0.000000] CPU features: detected: ARM errata 1165522, 1319367, or 1530923
+[    0.000000] alternatives: applying boot alternatives
+[    0.000000] Kernel command line: console=ttyAMA0 rdinit=/init panic=-1 slub_debug=FZP
+[    0.000000] mem auto-init: SLAB_POISON will take precedence over init_on_alloc/init_on_free
+[    0.000000] Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.000000] Fallback order for Node 0: 0 
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 196608
+[    0.000000] Policy zone: DMA
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+[    0.000000] software IO TLB: SWIOTLB bounce buffer size adjusted to 0MB
+[    0.000000] software IO TLB: area num 4.
+[    0.000000] software IO TLB: SWIOTLB bounce buffer size roundup to 1MB
+[    0.000000] software IO TLB: mapped [mem 0x000000006aef8000-0x000000006aff8000] (1MB)
+[    0.000000] **********************************************************
+[    0.000000] **   NOTICE NOTICE NOTICE NOTICE NOTICE NOTICE NOTICE   **
+[    0.000000] **                                                      **
+[    0.000000] ** This system shows unhashed kernel memory addresses   **
+[    0.000000] ** via the console, logs, and other interfaces. This    **
+[    0.000000] ** might reduce the security of your system.            **
+[    0.000000] **                                                      **
+[    0.000000] ** If you see this message and you are not debugging    **
+[    0.000000] ** the kernel, report this immediately to your system   **
+[    0.000000] ** administrator!                                       **
+[    0.000000] **                                                      **
+[    0.000000] **   NOTICE NOTICE NOTICE NOTICE NOTICE NOTICE NOTICE   **
+[    0.000000] **********************************************************
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=4, Nodes=1
+[    0.000000] ftrace: allocating 50822 entries in 200 pages
+[    0.000000] ftrace: allocated 200 pages with 3 groups
+[    0.000000] rcu: Hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=512 to nr_cpu_ids=4.
+[    0.000000] 	Rude variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=4
+[    0.000000] RCU Tasks Rude: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.000000] RCU Tasks Trace: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] Root IRQ handler: gic_handle_irq
+[    0.000000] GICv2m: range[mem 0x08020000-0x08020fff], SPI[80:143]
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.000000] arch_timer: cp15 timer(s) running at 62.50MHz (virt).
+[    0.000000] clocksource: arch_sys_counter: mask: 0x1ffffffffffffff max_cycles: 0x1cd42e208c, max_idle_ns: 881590405314 ns
+[    0.000030] sched_clock: 57 bits at 63MHz, resolution 16ns, wraps every 4398046511096ns
+[    0.003488] Console: colour dummy device 80x25
+[    0.006496] Calibrating delay loop (skipped), value calculated using timer frequency.. 125.00 BogoMIPS (lpj=250000)
+[    0.006576] pid_max: default: 32768 minimum: 301
+[    0.007563] LSM: initializing lsm=lockdown,capability,landlock,yama,apparmor,tomoyo,bpf,ipe,ima,evm
+[    0.014231] landlock: Up and running.
+[    0.014245] Yama: disabled by default; enable with sysctl kernel.yama.*
+[    0.016540] AppArmor: AppArmor initialized
+[    0.017100] TOMOYO Linux initialized
+[    0.020666] LSM support for eBPF active
+[    0.022364] VFS: Disk quotas dquot_6.6.0
+[    0.022420] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    0.022669] Mount-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.022721] Mountpoint-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.054045] rcu: Hierarchical SRCU implementation.
+[    0.054080] rcu: 	Max phase no-delay instances is 1000.
+[    0.054683] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.058819] EFI services will not be available.
+[    0.059796] smp: Bringing up secondary CPUs ...
+[    0.073904] Detected PIPT I-cache on CPU1
+[    0.074551] CPU1: Booted secondary processor 0x0000000001 [0x411fd070]
+[    0.078065] Detected PIPT I-cache on CPU2
+[    0.078200] CPU2: Booted secondary processor 0x0000000002 [0x411fd070]
+[    0.079266] Detected PIPT I-cache on CPU3
+[    0.079395] CPU3: Booted secondary processor 0x0000000003 [0x411fd070]
+[    0.079615] smp: Brought up 1 node, 4 CPUs
+[    0.079631] SMP: Total of 4 processors activated.
+[    0.079648] CPU: All CPU(s) started at EL1
+[    0.079768] CPU features: detected: 32-bit EL0 Support
+[    0.079776] CPU features: detected: 32-bit EL1 Support
+[    0.079817] CPU features: detected: CRC32 instructions
+[    0.112374] alternatives: applying system-wide alternatives
+[    0.172352] node 0 deferred pages initialised in 12ms
+[    0.173451] Memory: 654280K/786432K available (15808K kernel code, 3822K rwdata, 14000K rodata, 3136K init, 938K bss, 61896K reserved, 65536K cma-reserved)
+[    0.186609] devtmpfs: initialized
+[    0.201113] futex hash table entries: 1024 (order: 4, 65536 bytes, linear)
+[    0.204608] 2G module region forced by RANDOMIZE_MODULE_REGION_FULL
+[    0.204630] 0 pages in range for non-PLT usage
+[    0.204654] 514800 pages in range for PLT usage
+[    0.206784] pinctrl core: initialized pinctrl subsystem
+[    0.213475] DMI not present or invalid.
+[    0.240155] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.256782] DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
+[    0.257460] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[    0.257895] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    0.258191] audit: initializing netlink subsys (disabled)
+[    0.259545] audit: type=2000 audit(0.180:1): state=initialized audit_enabled=0 res=1
+[    0.264423] thermal_sys: Registered thermal governor 'fair_share'
+[    0.264455] thermal_sys: Registered thermal governor 'bang_bang'
+[    0.264464] thermal_sys: Registered thermal governor 'step_wise'
+[    0.264467] thermal_sys: Registered thermal governor 'user_space'
+[    0.264470] thermal_sys: Registered thermal governor 'power_allocator'
+[    0.264703] cpuidle: using governor ladder
+[    0.264795] cpuidle: using governor menu
+[    0.265401] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[    0.265894] ASID allocator initialised with 32768 entries
+[    0.268604] Serial: AMBA PL011 UART driver
+[    0.298401] 9000000.pl011: ttyAMA0 at MMIO 0x9000000 (irq = 13, base_baud = 0) is a PL011 rev1
+[    0.301044] printk: legacy console [ttyAMA0] enabled
+[    0.334416] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+[    0.334561] HugeTLB: 0 KiB vmemmap can be freed for a 1.00 GiB page
+[    0.334667] HugeTLB: registered 32.0 MiB page size, pre-allocated 0 pages
+[    0.334843] HugeTLB: 0 KiB vmemmap can be freed for a 32.0 MiB page
+[    0.335034] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.335134] HugeTLB: 0 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.335235] HugeTLB: registered 64.0 KiB page size, pre-allocated 0 pages
+[    0.335368] HugeTLB: 0 KiB vmemmap can be freed for a 64.0 KiB page
+[    0.343388] ACPI: Interpreter disabled.
+[    0.346119] iommu: Default domain type: Translated
+[    0.346223] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.348583] pps_core: LinuxPPS API ver. 1 registered
+[    0.348663] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.348850] PTP clock support registered
+[    0.349049] EDAC MC: Ver: 3.0.0
+[    0.350135] scmi_core: SCMI protocol bus registered
+[    0.365771] NetLabel: Initializing
+[    0.365853] NetLabel:  domain hash size = 128
+[    0.365918] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    0.366575] NetLabel:  unlabeled traffic allowed by default
+[    0.367307] vgaarb: loaded
+[    0.369475] clocksource: Switched to clocksource arch_sys_counter
+[    0.375784] AppArmor: AppArmor Filesystem Enabled
+[    0.376235] pnp: PnP ACPI: disabled
+[    0.401932] NET: Registered PF_INET protocol family
+[    0.404279] IP idents hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.482958] tcp_listen_portaddr_hash hash table entries: 512 (order: 1, 8192 bytes, linear)
+[    0.483285] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.483750] TCP established hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.484101] TCP bind hash table entries: 8192 (order: 6, 262144 bytes, linear)
+[    0.484367] TCP: Hash tables configured (established 8192 bind 8192)
+[    0.486043] MPTCP token hash table entries: 1024 (order: 3, 24576 bytes, linear)
+[    0.486490] UDP hash table entries: 512 (order: 2, 16384 bytes, linear)
+[    0.486712] UDP-Lite hash table entries: 512 (order: 2, 16384 bytes, linear)
+[    0.488526] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.489177] NET: Registered PF_XDP protocol family
+[    0.489693] PCI: CLS 0 bytes, default 64
+[    0.494108] kvm [1]: HYP mode not available
+[    0.495983] Trying to unpack rootfs image as initramfs...
+[    0.499255] Initialise system trusted keyrings
+[    0.502035] Key type blacklist registered
+[    0.503421] workingset: timestamp_bits=42 max_order=18 bucket_order=0
+[    0.504048] zbud: loaded
+[    0.505967] fuse: init (API version 7.41)
+[    0.511976] integrity: Platform Keyring initialized
+[    0.512288] integrity: Machine keyring initialized
+[    0.602444] Key type asymmetric registered
+[    0.602645] Asymmetric key parser 'x509' registered
+[    0.731012] Freeing initrd memory: 5816K
+[    0.737718] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 245)
+[    0.738444] io scheduler mq-deadline registered
+[    0.753793] pl061_gpio 9030000.pl061: PL061 GPIO chip registered
+[    0.755071] ledtrig-cpu: registered to indicate activity on CPUs
+[    0.755770] shpchp: Standard Hot Plug PCI Controller Driver version: 0.4
+[    0.756583] pci-host-generic 4010000000.pcie: host bridge /pcie@10000000 ranges:
+[    0.757022] pci-host-generic 4010000000.pcie:       IO 0x003eff0000..0x003effffff -> 0x0000000000
+[    0.757576] pci-host-generic 4010000000.pcie:      MEM 0x0010000000..0x003efeffff -> 0x0010000000
+[    0.757735] pci-host-generic 4010000000.pcie:      MEM 0x8000000000..0xffffffffff -> 0x8000000000
+[    0.758191] pci-host-generic 4010000000.pcie: Memory resource size exceeds max for 32 bits
+[    0.758558] pci-host-generic 4010000000.pcie: ECAM at [mem 0x4010000000-0x401fffffff] for [bus 00-ff]
+[    0.759605] pci-host-generic 4010000000.pcie: PCI host bridge to bus 0000:00
+[    0.759892] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.760009] pci_bus 0000:00: root bus resource [io  0x0000-0xffff]
+[    0.760115] pci_bus 0000:00: root bus resource [mem 0x10000000-0x3efeffff]
+[    0.760218] pci_bus 0000:00: root bus resource [mem 0x8000000000-0xffffffffff]
+[    0.761123] pci 0000:00:00.0: [1b36:0008] type 00 class 0x060000 conventional PCI endpoint
+[    0.764725] pci_bus 0000:00: resource 4 [io  0x0000-0xffff]
+[    0.764846] pci_bus 0000:00: resource 5 [mem 0x10000000-0x3efeffff]
+[    0.764938] pci_bus 0000:00: resource 6 [mem 0x8000000000-0xffffffffff]
+[    0.780716] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    0.785520] Serial: AMBA driver
+[    0.786180] msm_serial: driver initialized
+[    0.786392] SuperH (H)SCI(F) driver initialized
+[    0.792123] mousedev: PS/2 mouse device common for all mice
+[    0.796830] rtc-pl031 9010000.pl031: registered as rtc0
+[    0.797289] rtc-pl031 9010000.pl031: setting system clock to 2026-12-29T23:40:14 UTC (1798587614)
+[    0.806663] hw perfevents: enabled with armv8_pmuv3 PMU driver, 7 (0,8000003f) counters available
+[    0.810295] NET: Registered PF_INET6 protocol family
+[    0.821424] Segment Routing with IPv6
+[    0.821742] In-situ OAM (IOAM) with IPv6
+[    0.822087] mip6: Mobile IPv6
+[    0.822312] NET: Registered PF_PACKET protocol family
+[    0.822680] mpls_gso: MPLS GSO support
+[    0.852475] registered taskstats version 1
+[    0.854736] Loading compiled-in X.509 certificates
+[    0.938657] Loaded X.509 cert 'Build time autogenerated kernel key: ad05b38e395ff964392a19d3eb2cd1c0c265c4d6'
+[    0.962821] Demotion targets for Node 0: null
+[    0.963887] Key type .fscrypt registered
+[    0.963967] Key type fscrypt-provisioning registered
+[    0.977027] Key type encrypted registered
+[    0.977220] AppArmor: AppArmor sha256 policy hashing enabled
+[    0.977998] ima: No TPM chip found, activating TPM-bypass!
+[    0.978153] ima: Allocated hash algorithm: sha256
+[    0.979244] ima: No architecture policies found
+[    0.979798] evm: Initialising EVM extended attributes:
+[    0.979885] evm: security.selinux
+[    0.979949] evm: security.SMACK64 (disabled)
+[    0.980012] evm: security.SMACK64EXEC (disabled)
+[    0.980080] evm: security.SMACK64TRANSMUTE (disabled)
+[    0.980155] evm: security.SMACK64MMAP (disabled)
+[    0.980217] evm: security.apparmor
+[    0.980266] evm: security.ima
+[    0.980311] evm: security.capability
+[    0.980369] evm: HMAC attrs: 0x1
+[    1.021369] clk: Disabling unused clocks
+[    1.021751] PM: genpd: Disabling unused power domains
+[    1.116666] Freeing unused kernel memory: 3136K
+[    1.135837] Checked W+X mappings: passed, no W+X pages found
+[    1.136326] Run /init as init process
+$ uname -r
+6.12.122+deb13-arm64
+RESULT pass load
+RESULT pass ping4
+RESULT pass ping6
+RESULT pass jumbo-fragmented
+## dynamic debug
+[    2.758253] enl0: xmit len=70 to enl1
+[    2.834324] enl0: xmit len=42 to enl1
+[    2.835770] enl1: xmit len=42 to enl0
+RESULT pass dynamic-debug
+RESULT pass tcp-echo
+RESULT pass tcp-echo-v6
+## ftrace
+            ping-183     [002] b....     9.374654: enlnet_xmit <-dev_hard_start_xmit
+            ping-183     [002] ..s1.     9.374953: enlnet_poll <-__napi_poll
+            ping-183     [002] b.s1.     9.375092: enlnet_xmit <-dev_hard_start_xmit
+            ping-183     [002] ..s1.     9.375120: enlnet_poll <-__napi_poll
+RESULT pass ftrace
+3000 packets transmitted, 3000 received, 0% packet loss, time 902ms
+3000 packets transmitted, 3000 received, 0% packet loss, time 898ms
+3000 packets transmitted, 3000 received, 0% packet loss, time 887ms
+3000 packets transmitted, 3000 received, 0% packet loss, time 874ms
+RESULT pass concurrent-flood
+RESULT pass queue-full-drops
+$ ethtool -S enl1
+Cannot get stats strings information: No such device
+$ ip -s link show enl0
+2: [36menl0: [0m<BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN mode DEFAULT group default qlen 1000
+    link/ether [33m0e:36:04:a8:37:28[0m brd [33mff:ff:ff:ff:ff:ff[0m
+    RX:  bytes packets errors dropped  missed   mcast           
+      14930434   12251      0       0       0       0 
+    TX:  bytes packets errors dropped carrier collsns           
+      14930628   12254      0       3       0       0 
+RESULT pass queue-full-counted
+RESULT pass queue-recovers
+RESULT pass carrier-follows-peer
+RESULT pass link-recovers
+RESULT pass remove-under-traffic
+RESULT pass reload-30x
+RESULT pass kernel-clean
+## injected out-of-bounds write (expected report below)
+[   54.741036] [Right Redzone overwritten] 0xffff145f036a8100-0xffff145f036a8100 @offset=256. First byte 0x0 instead of 0xcc
+[   54.742255] =============================================================================
+[   54.742684] BUG kmalloc-32 (Tainted: G           OE     ): Object corrupt
+[   54.742834] -----------------------------------------------------------------------------
+[   54.742834] 
+[   54.743190] Slab 0xfffffe513c0daa00 objects=42 used=22 fp=0xffff145f036a8680 flags=0x1ffff0000000200(workingset|node=0|zone=0|lastcpupid=0x1ffff)
+[   54.743652] Object 0xffff145f036a80e0 @offset=224 fp=0xffff145f036a8680
+[   54.743652] 
+[   54.744132] Redzone  ffff145f036a80c0: cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc  ................
+[   54.744358] Redzone  ffff145f036a80d0: cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc  ................
+[   54.744578] Object   ffff145f036a80e0: 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b  kkkkkkkkkkkkkkkk
+[   54.744752] Object   ffff145f036a80f0: 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b a5  kkkkkkkkkkkkkkk.
+[   54.744949] Redzone  ffff145f036a8100: 00 cc cc cc cc cc cc cc                          ........
+[   54.745163] Padding  ffff145f036a8110: 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a  ZZZZZZZZZZZZZZZZ
+[   54.748417] FIX kmalloc-32: Restoring Right Redzone 0xffff145f036a8100-0xffff145f036a8100=0xcc
+[   54.748630] FIX kmalloc-32: Object at 0xffff145f036a80e0 not freed
+[   54.741036] [Right Redzone overwritten] 0xffff145f036a8100-0xffff145f036a8100 @offset=256. First byte 0x0 instead of 0xcc
+[   54.742255] =============================================================================
+[   54.742684] BUG kmalloc-32 (Tainted: G           OE     ): Object corrupt
+[   54.742834] -----------------------------------------------------------------------------
+[   54.742834] 
+[   54.743190] Slab 0xfffffe513c0daa00 objects=42 used=22 fp=0xffff145f036a8680 flags=0x1ffff0000000200(workingset|node=0|zone=0|lastcpupid=0x1ffff)
+[   54.743652] Object 0xffff145f036a80e0 @offset=224 fp=0xffff145f036a8680
+[   54.743652] 
+[   54.744132] Redzone  ffff145f036a80c0: cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc  ................
+[   54.744358] Redzone  ffff145f036a80d0: cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc  ................
+[   54.744578] Object   ffff145f036a80e0: 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b  kkkkkkkkkkkkkkkk
+[   54.744752] Object   ffff145f036a80f0: 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b 6b a5  kkkkkkkkkkkkkkk.
+[   54.744949] Redzone  ffff145f036a8100: 00 cc cc cc cc cc cc cc                          ........
+[   54.745163] Padding  ffff145f036a8110: 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a  ZZZZZZZZZZZZZZZZ
+[   54.745372] Disabling lock debugging due to kernel taint
+RESULT pass slub-debug-catches-oob
+GUEST-DONE
+[   54.814993] reboot: Power down

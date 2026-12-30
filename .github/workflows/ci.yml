@@ -54,6 +54,32 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: scenarios, path: results/ }
+  qemu-guest:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - run: make docker-qemu
+      - run: make docker-gdb
+      - if: always()
+        run: sudo chown -R "$USER" results || true # written by root
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: qemu, path: results/ }
+  kernel-module-and-wifi:
+    runs-on: ubuntu-24.04 # a throwaway VM: safe place to load modules
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y linux-headers-$(uname -r) hostapd wpasupplicant iw ethtool
+          sudo apt-get install -y linux-modules-extra-$(uname -r) || true
+      - run: sudo ENL_DISPOSABLE_VM=1 scripts/kmod_host_test.sh
+      - run: sudo scripts/wifi_hwsim.sh
+      - if: always()
+        run: sudo chown -R "$USER" results || true # written by root
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: kmod-wifi, path: results/ }
   secrets:
     runs-on: ubuntu-24.04
     steps:
