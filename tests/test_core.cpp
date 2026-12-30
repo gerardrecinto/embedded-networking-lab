@@ -228,3 +228,42 @@ TEST(Netlink, TruncatedOrLyingLengthsYieldNothing)
     std::memcpy(b.data(), &huge, sizeof(huge));
     EXPECT_TRUE(parse_link_events(b.data(), b.size()).empty());
 }
+
+TEST(Netlink, WalksSeveralMessagesAndSkipsOtherTypes)
+{
+    auto other = link_msg(IFF_UP, "skip0");
+    nlmsghdr h{};
+    std::memcpy(&h, other.data(), sizeof(h));
+    h.nlmsg_type = RTM_NEWADDR;
+    std::memcpy(other.data(), &h, sizeof(h));
+    auto gone = link_msg(0, "veth9");
+    std::memcpy(&h, gone.data(), sizeof(h));
+    h.nlmsg_type = RTM_DELLINK;
+    std::memcpy(gone.data(), &h, sizeof(h));
+    auto buf = link_msg(IFF_UP, "veth0");
+    buf.insert(buf.end(), other.begin(), other.end());
+    buf.insert(buf.end(), gone.begin(), gone.end());
+
+    const auto ev = parse_link_events(buf.data(), buf.size());
+    ASSERT_EQ(ev.size(), 2u);
+    EXPECT_FALSE(ev[0].removed);
+    EXPECT_FALSE(ev[0].carrier);
+    EXPECT_EQ(ev[1].name, "veth9");
+    EXPECT_TRUE(ev[1].removed);
+    EXPECT_FALSE(ev[1].up);
+}
+
+TEST(Netlink, LyingAttributeLengthLeavesNameEmpty)
+{
+    auto b = link_msg(IFF_UP, "veth0");
+    const unsigned short huge = 4000;
+    std::memcpy(b.data() + NLMSG_SPACE(sizeof(ifinfomsg)), &huge, sizeof(huge));
+    const auto ev = parse_link_events(b.data(), b.size());
+    ASSERT_EQ(ev.size(), 1u);
+    EXPECT_TRUE(ev[0].name.empty());
+}
+
+TEST(Netlink, MonitorSocketOpensUnprivileged)
+{
+    EXPECT_GE(open_link_monitor().get(), 0);
+}
