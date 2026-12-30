@@ -44,7 +44,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # netem lives outside the container, in the runner kernel
-      - run: sudo apt-get update && sudo apt-get install -y linux-modules-extra-$(uname -r) && sudo modprobe sch_netem
+      # newer Azure kernels ship these modules without a separate -extra package
+      - run: |
+          sudo apt-get update && sudo apt-get install -y linux-modules-extra-$(uname -r) || true
+          sudo modprobe sch_netem
       - run: make docker-scenarios
       - if: always()
         uses: actions/upload-artifact@v4
