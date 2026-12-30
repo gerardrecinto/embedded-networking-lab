@@ -1,0 +1,48 @@
+{
+  "environment": {
+    "kernel": "7.0.14-linuxkit",
+    "arch": "aarch64",
+    "cpus": 4,
+    "cpu_model": "unreported",
+    "build": "RelWithDebInfo",
+    "runs": 5,
+    "date": "2026-12-29",
+    "host": "Linux container, shared virtual machine"
+  },
+  "results": {
+    "parser_mpps": {
+      "64": 82.59,
+      "512": 5.55,
+      "1400": 1.92
+    },
+    "queue": {
+      "16": {
+        "mops": 8.74,
+        "drop_pct": 72.6
+      },
+      "256": {
+        "mops": 6.19,
+        "drop_pct": 37.3
+      },
+      "4096": {
+        "mops": 7.16,
+        "drop_pct": 27.7
+      }
+    },
+    "tcp_echo_us": {
+      "samples": 20000,
+      "p50": 16.4,
+      "p90": 27.1,
+      "p99": 30.7,
+      "p999": 52.0
+    },
+    "reconnect_us": {
+      "samples": 200,
+      "p50": 32.1,
+      "p99": 62.6
+    },
+    "cpu_seconds": 3.66,
+    "max_rss_kb": 11880
+  },
+  "limits": "Loopback only. No NIC, driver or wire in the path. Shared VM, so expect run to run noise."
+}

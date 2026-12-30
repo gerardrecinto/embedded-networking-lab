@@ -1,0 +1,14 @@
+Recorded on a GitHub hosted ubuntu-24.04 runner, simulated radios (mac80211_hwsim), run https://github.com/gerardrecinto/embedded-networking-lab/actions/runs/52645495664
+
+PASS: wrong passphrase never completes the 4-way handshake
+wlan1: WPA: 4-Way Handshake failed - pre-shared key may be incorrect
+wlan1: CTRL-EVENT-SSID-TEMP-DISABLED id=0 ssid="enl-lab" auth_failures=1 duration=10 reason=WRONG_KEY
+PASS: associated, wpa_state=COMPLETED
+PING 10.8.0.1 (10.8.0.1) 56(84) bytes of data.
+64 bytes from 10.8.0.1: icmp_seq=1 ttl=64 time=0.147 ms
+64 bytes from 10.8.0.1: icmp_seq=2 ttl=64 time=0.090 ms
+64 bytes from 10.8.0.1: icmp_seq=3 ttl=64 time=0.112 ms
+--- 10.8.0.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2078ms
+rtt min/avg/max/mdev = 0.090/0.116/0.147/0.023 ms
+PASS: IP traffic over the simulated radio link

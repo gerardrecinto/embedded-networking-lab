@@ -80,9 +80,41 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: kmod-wifi, path: results/ }
+  bench:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: sudo apt-get update && sudo apt-get install -y libgtest-dev
+      - run: make bench ENL_BENCH_HOST="GitHub hosted runner"
+        env: { ENL_BENCH_HOST: GitHub hosted runner }
+      - name: compare with the base commit on the same machine
+        if: github.event_name == 'pull_request'
+        run: |
+          git worktree add ../base ${{ github.event.pull_request.base.sha }}
+          if [ -f ../base/scripts/bench.py ]; then
+            make -C ../base bench
+            python3 scripts/perf_gate.py ../base/results/bench.json results/bench.json
+          else
+            echo "base has no benchmark yet, nothing to compare"
+          fi
+      - uses: actions/upload-artifact@v4
+        with: { name: bench, path: results/bench.json }
   secrets:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.21.2 git /repo --redact --no-banner
+  evidence:
+    needs: [build, sanitizers-fuzz-lint, cross-arm64, scenarios, qemu-guest, kernel-module-and-wifi, bench, secrets]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: results, merge-multiple: true }
+      - run: python3 scripts/evidence.py
+        env: { NEEDS: "${{ toJSON(needs) }}" }
+      - uses: actions/upload-artifact@v4
+        with: { name: evidence, path: results/ }
