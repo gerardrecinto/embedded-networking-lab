@@ -3,7 +3,7 @@
 # WPA2 association between two simulated radios (mac80211_hwsim): no real RF.
 # Needs a kernel with mac80211_hwsim (Ubuntu: linux-modules-extra-$(uname -r)),
 # hostapd, wpasupplicant, iw and root. Run it in a disposable VM.
-set -euo pipefail
+set -Eeuo pipefail
 cd "$(dirname "$0")/.."
 [ "$(id -u)" = 0 ] || { echo "run as root in a VM" >&2; exit 1; }
 OUT=results/wifi; mkdir -p "$OUT"; W=$(mktemp -d)
@@ -12,6 +12,7 @@ cleanup() {
     ip netns del sta 2>/dev/null || true; modprobe -r mac80211_hwsim 2>/dev/null || true; rm -rf "$W"
 }
 trap cleanup EXIT
+trap 'echo "FAIL: line $LINENO: $BASH_COMMAND" >&2; tail -n 30 "$OUT"/*.log >&2 || true' ERR
 modprobe mac80211_hwsim radios=2
 sleep 1
 # the two interfaces the simulator just created
