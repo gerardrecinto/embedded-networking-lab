@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>embedded-networking-lab</title>
+<style>
+:root{--bg:#fff;--fg:#17202a;--mut:#5b6775;--card:#f4f6f8;--line:#d5dbe1;--acc:#0b62c4;--ok:#1a7f37}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141a;--fg:#e6edf3;--mut:#9aa7b4;--card:#171e26;--line:#2b3542;--acc:#5aa9ff;--ok:#4ac26b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:880px;margin:0 auto;padding:16px}
+h1{margin:.3em 0}h2{margin-top:2em;border-bottom:1px solid var(--line);padding-bottom:4px}
+a{color:var(--acc)}
+pre{background:var(--card);padding:12px;border-radius:8px;overflow:auto;font-size:13px}
+button{font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin:2px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:0 8px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:2px}
+.box{background:var(--card);border-radius:8px;padding:12px}
+.bar{height:14px;background:var(--acc);border-radius:3px;min-width:2px}
+.pass{color:var(--ok)}
+nav a{margin-right:10px;white-space:nowrap}
+</style>
+</head>
+<body><main>
+<h1>embedded-networking-lab</h1>
+<p>Linux networking in C and C++, with faults you can break and fix. <a href="https://github.com/gerardrecinto/embedded-networking-lab">Source</a></p>
+<p><span class="tag">Explainer: drawn in your browser</span> <span class="tag">Recorded: output from native or emulated runs</span></p>
+<nav><a href="#packet">Packet</a><a href="#stack">Stack</a><a href="#flows">TCP, DHCP, DNS</a><a href="#ip">IPv4 vs IPv6</a><a href="#kernel">Driver and NAPI</a><a href="#results">Results</a><a href="#bench">Benchmarks</a><a href="#field">Field faults</a><a href="#run">Run it</a></nav>
+
+<h2 id="packet">Packet walkthrough <span class="tag">Explainer</span></h2>
+<p>One UDP datagram, made-up addresses. Pick a layer to see its bytes and what the parser checks.</p>
+<div class="row" id="layers"></div>
+<pre id="bytes" aria-live="polite"></pre><div class="box" id="why" aria-live="polite"></div>
+
+<h2 id="stack">Stack <span class="tag">Explainer</span></h2>
+<pre>userspace  echod / connectd / linkmon          sockets, epoll, rtnetlink
+---------------------------------------------- system call boundary
+kernel     socket -> TCP or UDP -> IPv4/IPv6   routing, ARP or ND, netfilter
+           -> qdisc -> driver (enlnet or veth)  NAPI, sk_buff
+---------------------------------------------- hardware boundary (none here)</pre>
+
+<h2 id="flows">Protocol flows <span class="tag">Explainer</span></h2>
+<div class="row" id="flowbtns"></div>
+<pre id="flow" aria-live="polite"></pre><button id="step">Next step</button><button id="reset">Reset</button>
+
+<h2 id="ip">IPv4 vs IPv6</h2>
+<table><tr><th></th><th>IPv4</th><th>IPv6</th></tr>
+<tr><td>Address</td><td>32 bit</td><td>128 bit</td></tr>
+<tr><td>Header</td><td>20 to 60 bytes, has checksum</td><td>40 bytes fixed, no checksum</td></tr>
+<tr><td>Neighbor lookup</td><td>ARP, broadcast</td><td>Neighbor Discovery, ICMPv6 multicast</td></tr>
+<tr><td>Fragmentation</td><td>Sender or router</td><td>Sender only, so ICMPv6 Packet Too Big must get through</td></tr>
+<tr><td>Configuration</td><td>DHCP or static</td><td>SLAAC, DHCPv6 or static</td></tr></table>
+
+<h2 id="kernel">Driver transmit and receive <span class="tag">Explainer</span></h2>
+<pre>enl0 xmit (process or softirq)          enl1 poll (softirq)
+  peer up? queue room?  no -> drop, count
+  skb_orphan, scrub
+  skb_queue_tail(peer)  ----------------> skb_dequeue, up to budget
+  napi_schedule(peer)                     eth_type_trans, napi_gro_receive
+                                          done &lt; budget -> napi_complete_done</pre>
+<p><b>NAPI:</b> the first packet schedules a poll, then the poll drains the queue in batches. Under load that means fewer wakeups. A poll that uses its whole budget stays scheduled.</p>
+<p><a href="https://github.com/gerardrecinto/embedded-networking-lab/blob/main/docs/KERNEL_DEBUGGING.md">Kernel debugging walkthrough</a>: GDB, ftrace, dynamic debug, slub_debug, core dump.</p>
+<h3>GDB stopped in the driver <span class="tag">Recorded, emulated arm64</span></h3>
+<pre id="gdb">loading</pre>
+
+<h2 id="results">Regression results <span class="tag">Recorded</span></h2>
+<div id="res">loading</div>
+
+<h3>Wi-Fi association <span class="tag">Recorded, simulated radios, no RF</span></h3>
+<pre id="wifi">loading</pre>
+
+<h2 id="bench">Benchmarks <span class="tag">Recorded, loopback, shared VM</span></h2>
+<div id="charts">loading</div>
+
+<h2 id="field">Field faults <span class="tag">Recorded</span></h2>
+<p>Pick one to read its commands and output.</p>
+<div class="row" id="scen"></div><pre id="tr" aria-live="polite"></pre>
+
+<h2 id="run">Run it</h2>
+<pre>git clone https://github.com/gerardrecinto/embedded-networking-lab
+cd embedded-networking-lab
+make docker-image
+make docker-test docker-scenarios docker-qemu</pre>
+<p>No physical board, NIC, modem or radio was used. Independent project built from public standards and documentation.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const btns = (box, names, pick) => names.forEach((n, i) => {
+  const b = document.createElement('button'); b.textContent = n;
+  b.onclick = () => { [...box.children].forEach(c => c.setAttribute('aria-pressed', c === b)); pick(i); };
+  box.appendChild(b); if (!i) b.click();
+});
+const LAYERS = [
+ ["Ethernet", "02 00 00 00 00 02  02 00 00 00 00 01  08 00", "Destination, source, type 0x0800 = IPv4. Needs 14 bytes before reading any of them."],
+ ["IPv4", "45 00 00 1e 00 01 40 00  40 11 26 cc  0a 00 00 01  0a 00 00 02", "Version 4, header 20 bytes, total 30. Total length must fit inside what arrived. Header checksum must sum to 0xffff."],
+ ["UDP", "9c 40 1b 58 00 0a  checksum", "Ports 40000 to 7000, length 10. The checksum covers a pseudo-header with both IP addresses."],
+ ["Payload", "68 69", "\"hi\". Its size comes from the UDP length, never from the buffer size."]];
+btns($('layers'), LAYERS.map(l => l[0]), i => { $('bytes').textContent = LAYERS[i][1]; $('why').textContent = LAYERS[i][2]; });
+const FLOWS = {
+ "TCP states": ["client CLOSED, server LISTEN", "client -> SYN            client SYN-SENT", "server -> SYN, ACK       server SYN-RECEIVED", "client -> ACK            both ESTABLISHED", "client -> FIN            client FIN-WAIT-1", "server -> ACK            server CLOSE-WAIT, client FIN-WAIT-2", "server -> FIN            server LAST-ACK", "client -> ACK            client TIME-WAIT, server CLOSED"],
+ "DHCP DORA": ["client has no address", "DISCOVER  client broadcast: who can give me one", "OFFER     server: you can have this", "REQUEST   client broadcast: I take that one", "ACK       server: it is yours until the lease ends", "at T1: unicast renew to the same server", "at T2: broadcast rebind to any server"],
+ "DNS": ["app calls getaddrinfo(\"app.lab\")", "resolver reads /etc/hosts, then /etc/resolv.conf", "query A and AAAA over UDP 53", "no answer: retry, then next server, then fail", "answer: connect() to the address"]};
+const names = Object.keys(FLOWS); let cur = 0, n = 1;
+const draw = () => $('flow').textContent = FLOWS[names[cur]].slice(0, n).join('\n');
+btns($('flowbtns'), names, i => { cur = i; n = 1; draw(); });
+$('step').onclick = () => { n = Math.min(n + 1, FLOWS[names[cur]].length); draw(); };
+$('reset').onclick = () => { n = 1; draw(); };
+const text = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.text(); });
+const json = u => text(u).then(JSON.parse);
+const fail = id => e => $(id).textContent = 'could not load: ' + e.message;
+const row = (cells, tag = 'td') => '<tr>' + cells.map(c => `<${tag}>${c}</${tag}>`).join('') + '</tr>';
+text('evidence/wifi-session.txt').then(t => $('wifi').textContent = t).catch(fail('wifi'));
+text('evidence/gdb-session.txt').then(t => $('gdb').textContent = t).catch(fail('gdb'));
+Promise.all([json('evidence/scenarios.json'), json('evidence/qemu.json')]).then(([s, q]) => {
+  $('res').innerHTML = `<p>Field faults on kernel ${s.kernel} (${s.arch}). Guest tests on ${q.kernel} under ${q.emulator}: <b class="pass">${q.passed} passed</b>, ${q.failed} failed.</p><table>` +
+    row(['Scenario', 'Result', 'Checks'], 'th') + s.scenarios.map(x => row([x.name, x.status, x.checks])).join('') +
+    '</table><p>' + q.tests.map(t => `<span class="tag">${t.name}: ${t.status}</span>`).join(' ') + '</p>';
+  btns($('scen'), s.scenarios.map(x => x.name), i => text(`evidence/${s.scenarios[i].name}/transcript.txt`).then(t => $('tr').textContent = t).catch(fail('tr')));
+}).catch(fail('res'));
+json('evidence/bench.json').then(b => {
+  const r = b.results, e = b.environment;
+  const chart = (title, data, unit) => { const max = Math.max(...data.map(d => d[1]));
+    return `<h3>${title}</h3><table>` + data.map(([k, v]) => row([k, `<div class="bar" style="width:${200 * v / max}px"></div>`, `${v} ${unit}`])).join('') + '</table>'; };
+  $('charts').innerHTML = `<p>${e.date}, ${e.arch}, ${e.cpus} CPUs, kernel ${e.kernel}, median of ${e.runs} runs. ${b.limits}</p>` +
+    chart('TCP echo latency, ' + r.tcp_echo_us.samples + ' samples', ['p50', 'p90', 'p99', 'p999'].map(k => [k, r.tcp_echo_us[k]]), 'us') +
+    chart('Parser rate by frame size', Object.entries(r.parser_mpps).map(([k, v]) => [k + ' B', v]), 'M packets/s') +
+    chart('Queue drops by capacity, producer faster than consumer', Object.entries(r.queue).map(([k, v]) => [k, v.drop_pct]), '% dropped') +
+    chart('Reconnect latency, ' + r.reconnect_us.samples + ' samples', ['p50', 'p99'].map(k => [k, r.reconnect_us[k]]), 'us') +
+    `<p>CPU ${r.cpu_seconds} s, peak memory ${r.max_rss_kb} KB for the whole run.</p>`;
+}).catch(fail('charts'));
+</script>
+</body></html>

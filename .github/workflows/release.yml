@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+name: release
+on:
+  push: { tags: ["v*"] }
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir dist
+          git archive --prefix=embedded-networking-lab-$GITHUB_REF_NAME/ -o dist/source-$GITHUB_REF_NAME.tar.gz HEAD
+          printf '{"tag":"%s","commit":"%s"}\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > dist/manifest.json
+          (cd dist && sha256sum * > SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" dist/* --generate-notes
+        env: { GH_TOKEN: "${{ github.token }}" }
