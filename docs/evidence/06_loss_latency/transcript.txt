@@ -1,0 +1,24 @@
+
+## baseline
+sent=200 lost=0 p50_ms=0.0 p99_ms=0.0
+
+## break: 20 ms and 10% loss toward the server
+
+## symptom and debug
+sent=200 lost=19 p50_ms=20.4 p99_ms=22.9
+$ r tc -s qdisc show dev rs
+qdisc netem 8003: root refcnt 5 limit 1000 delay 20ms loss 10% seed 7
+ Sent 8668 bytes 184 pkt (dropped 19, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+PASS: loss is visible at the UDP layer
+PASS: TCP still completes, retransmits cover the loss
+$ r nstat -az TcpRetransSegs
+#kernel
+TcpRetransSegs                  0                  0.0
+$ c nstat -az TcpRetransSegs
+#kernel
+TcpRetransSegs                  1                  0.0
+
+## fix: remove the impairment
+sent=200 lost=0 p50_ms=0.0 p99_ms=0.1
+PASS: no loss after fix

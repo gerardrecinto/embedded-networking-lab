@@ -1,0 +1,13 @@
+
+## break: 4 kB buffer, 200 us of work per datagram
+received=30 of 5000
+
+## debug: the kernel counts what the application never sees
+$ s nstat -asz UdpRcvbufErrors
+#kernel
+UdpRcvbufErrors                 4970               0.0
+PASS: datagrams dropped at the socket
+
+## fix: size the buffer for the burst and keep work off the receive loop
+received=5000 of 5000
+PASS: no loss

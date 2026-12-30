@@ -1,0 +1,33 @@
+PASS: baseline IPv6 connect
+
+## break: disable IPv6 forwarding on the router
+
+## symptom and debug
+$ c ping -6 -c2 -W1 fd00:2::2
+PING fd00:2::2 (fd00:2::2) 56 data bytes
+
+--- fd00:2::2 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1062ms
+
+(exit 1)
+$ c ping -4 -c1 -W1 10.0.2.2
+PING 10.0.2.2 (10.0.2.2) 56(84) bytes of data.
+64 bytes from 10.0.2.2: icmp_seq=1 ttl=63 time=0.105 ms
+
+--- 10.0.2.2 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.105/0.105/0.105/0.000 ms
+$ c ip -6 neigh show dev eth0
+fd00:1::1 lladdr 9a:53:c8:8b:8c:f8 router REACHABLE 
+$ r sysctl net.ipv4.ip_forward net.ipv6.conf.all.forwarding
+net.ipv4.ip_forward = 1
+net.ipv6.conf.all.forwarding = 0
+$ tcpdump -nn -r /src/results/scenarios/04_ipv6/ipv6.pcap icmp6
+reading from file /src/results/scenarios/04_ipv6/ipv6.pcap, link-type EN10MB (Ethernet), snapshot length 262144
+23:33:33.963087 IP6 fd00:1::2 > fd00:2::2: ICMP6, echo request, id 354, seq 1, length 64
+23:33:35.025539 IP6 fd00:1::2 > fd00:2::2: ICMP6, echo request, id 354, seq 2, length 64
+PASS: IPv6 connect fails
+PASS: IPv4 still works
+
+## fix
+PASS: IPv6 recovers

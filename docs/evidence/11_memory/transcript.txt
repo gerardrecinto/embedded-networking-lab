@@ -1,0 +1,11 @@
+$ s11_memory bug
+==723==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x503000000058 at pc 0xffff895c84bc bp 0xffffecc7c4b0 sp 0xffffecc7c4f0
+READ of size 1480 at 0x503000000058 thread T0
+    #0 0xffff895c84b8 in memcpy ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors_memintrinsics.inc:115
+    #1 0xaaaaaea294e8 in main /src/scenarios/11_memory/s11_memory.cpp:26
+    #2 0xffff88982258  (/lib/aarch64-linux-gnu/libc.so.6+0x22258) (BuildId: de434b6abb901313cb1b989f26ef77a4e48eb2a6)
+    #3 0xffff88982338 in __libc_start_main (/lib/aarch64-linux-gnu/libc.so.6+0x22338) (BuildId: de434b6abb901313cb1b989f26ef77a4e48eb2a6)
+PASS: AddressSanitizer catches the read
+$ s11_memory fix
+mode=fix dropped: total_length=1500 received=24
+PASS: malformed packet is dropped

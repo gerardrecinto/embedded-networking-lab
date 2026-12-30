@@ -1,0 +1,45 @@
+PASS: baseline 100 kB round trip
+
+## break: a 1280 byte path inside the router (think tunnel), ICMP 'frag needed' dropped
+
+## symptom and debug
+$ echo_once
+t=437.496 level=info event=connected attempt=1
+t=437.496 level=info event=echo_ok seq=1
+$ c ping -c1 -W1 -M do -s 1400 10.0.2.2
+PING 10.0.2.2 (10.0.2.2) 1400(1428) bytes of data.
+
+--- 10.0.2.2 ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+
+(exit 1)
+PASS: large transfer stalls
+$ c ss -tin dst 10.0.2.2
+State      Recv-Q Send-Q Local Address:Port  Peer Address:Port
+FIN-WAIT-1 0      46337       10.0.1.2:59628     10.0.2.2:7000
+	 cubic wscale:10,10 rto:3216 backoff:4 rtt:0.065/0.032 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:1 ssthresh:7 bytes_sent:21720 bytes_retrans:5792 bytes_acked:1 segs_out:17 segs_in:1 data_segs_out:15 send 178215385bps lastsnd:265 lastrcv:3362 lastack:3362 pacing_rate 3564307688bps delivered:1 app_limited busy:3362ms unacked:11 retrans:1/4 lost:11 rcv_space:14480 rcv_ssthresh:64088 notsent:30409 minrtt:0.065 snd_wnd:65160 rcv_wnd:64512 rehash:4
+$ r ip route
+10.0.1.0/24 dev rc scope link mtu lock 1280 
+10.0.2.0/24 dev rs scope link mtu lock 1280 
+$ r nft list ruleset
+table ip lab {
+	chain out {
+		type filter hook output priority filter; policy accept;
+		icmp type destination-unreachable counter packets 16 bytes 9216 drop
+	}
+}
+PASS: small message still works
+
+## fix: let ICMP errors through so the sender learns the path MTU
+$ c ping -c1 -W1 -M do -s 1400 10.0.2.2
+PING 10.0.2.2 (10.0.2.2) 1400(1428) bytes of data.
+From 10.0.1.1 icmp_seq=1 Frag needed and DF set (mtu = 1280)
+
+--- 10.0.2.2 ping statistics ---
+1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms
+
+(exit 1)
+$ c ip route get 10.0.2.2
+10.0.2.2 via 10.0.1.1 dev eth0 src 10.0.1.2 uid 0 
+    cache expires 599sec mtu 1280 
+PASS: large transfer recovers

@@ -1,0 +1,36 @@
+PASS: baseline
+
+## break: bounce the client link
+$ c ip route
+default via 10.0.1.1 dev eth0 
+10.0.1.0/24 dev eth0 proto kernel scope link src 10.0.1.2 
+
+## symptom and debug
+$ c ip -br link show eth0
+eth0@if11        UP             da:6a:3a:16:39:c1 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+$ c ip -4 addr show eth0
+11: eth0@if11: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000 link-netns rtr
+    inet 10.0.1.2/24 scope global eth0
+       valid_lft forever preferred_lft forever
+$ c ip route
+10.0.1.0/24 dev eth0 proto kernel scope link src 10.0.1.2 
+$ c ip -6 addr show eth0
+11: eth0@if11: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000 link-netns rtr
+    inet6 fe80::d86a:3aff:fe16:39c1/64 scope link proto kernel_ll 
+       valid_lft forever preferred_lft forever
+$ echo_once
+t=458.856 level=warn event=connect_failed attempt=1 error="Network is unreachable"
+t=458.856 level=error event=gave_up attempts=1
+(exit 2)
+PASS: link is up, address is there, traffic fails
+
+## fix: restore the route when rtnetlink reports carrier again
+$ cat /src/results/scenarios/10_link_recovery/linkmon.log
+t=458.861 level=info event=monitoring 
+t=459.365 level=info event=link_down if=eth0
+t=459.670 level=info event=link_up if=eth0
+t=459.672 level=info event=on_up rc=0
+$ c ip route
+default via 10.0.1.1 dev eth0 
+10.0.1.0/24 dev eth0 proto kernel scope link src 10.0.1.2 
+PASS: traffic recovers on its own after the next bounce
