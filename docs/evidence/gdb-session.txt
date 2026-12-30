@@ -1,0 +1,20 @@
+The target architecture is set to "aarch64".
+warning: No executable has been specified and target does not support
+determining executable automatically.  Try using the "file" command.
+0xffff800080f543a8 in ?? ()
+add symbol table from file "<build>/mod/enlnet.ko" at
+	.text_addr = 0xffff80007a510000
+	.data_addr = 0xffff80007a512060
+	.bss_addr = 0xffff80007a5125c0
+Hardware assisted breakpoint 1 at 0xffff80007a5104a8: file <build>/mod/enlnet.c, line 52.
+[Switching to Thread 1.2]
+
+Thread 2 hit Breakpoint 1, enlnet_xmit (skb=0xffff00000324d940, dev=0xffff000006ca9000) at <build>/mod/enlnet.c:52
+52	{
+#0  enlnet_xmit (skb=0xffff00000324d940, dev=0xffff000006ca9000) at <build>/mod/enlnet.c:52
+$1 = "enl0", '\000' <repeats 11 times>
+$2 = 110
+$3 = "enl1", '\000' <repeats 11 times>
+0xffff0000071f8802:	0x33	0x33	0x00	0x00	0x00	0x16	0xb2	0x0c
+0xffff0000071f880a:	0xf9	0x58	0x4f	0xc9	0x86	0xdd
+[Inferior 1 (process 1) detached]

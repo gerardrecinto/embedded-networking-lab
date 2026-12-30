@@ -1,0 +1,81 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# Guest test runner: PID 1 in the arm64 QEMU initramfs.
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+mount -t proc none /proc; mount -t sysfs none /sys; mount -t devtmpfs none /dev
+mount -t debugfs none /sys/kernel/debug; mount -t tracefs none /sys/kernel/tracing
+dmesg -n 4
+ok() { echo "RESULT pass $1"; }
+no() { echo "RESULT fail $1"; }
+check() { n=$1; shift; if "$@" >/tmp/out 2>&1; then ok "$n"; else no "$n"; cat /tmp/out; fi; }
+run() { echo "\$ $*"; "$@" 2>&1; }
+up() {
+    ip netns add peer && ip link set enl1 netns peer
+    ip addr add 10.9.0.1/24 dev enl0; ip -6 addr add fd09::1/64 dev enl0 nodad
+    ip -n peer addr add 10.9.0.2/24 dev enl1; ip -n peer -6 addr add fd09::2/64 dev enl1 nodad
+    ip link set enl0 up; ip -n peer link set enl1 up; sleep 1
+}
+mkdir -p /tmp /run/netns; ip link set lo up
+run uname -r
+
+if grep -q enl.gdb /proc/cmdline; then
+    insmod /enlnet.ko; up
+    echo "SECTIONS $(cat /sys/module/enlnet/sections/.text) $(cat /sys/module/enlnet/sections/.data) $(cat /sys/module/enlnet/sections/.bss)"
+    sleep 12; ping -c1 -W2 10.9.0.2; sleep 1; poweroff -f
+fi
+
+check load insmod /enlnet.ko
+up
+echo 'module enlnet +p' > /sys/kernel/debug/dynamic_debug/control
+check ping4 ping -c3 -W2 10.9.0.2
+check ping6 ping -c3 -W2 fd09::2
+check jumbo-fragmented ping -c2 -W2 -s 4000 10.9.0.2
+echo "## dynamic debug"; dmesg | grep 'xmit len' | head -3
+check dynamic-debug sh -c "dmesg | grep -q 'xmit len'"
+echo 'module enlnet -p' > /sys/kernel/debug/dynamic_debug/control
+
+ip netns exec peer /bin/echod 7000 2>/tmp/echod.log & sleep 1
+check tcp-echo connectd 10.9.0.2 7000 --count 200 --interval-ms 0
+check tcp-echo-v6 connectd fd09::2 7000 --count 20 --interval-ms 0
+
+echo "## ftrace"
+T=/sys/kernel/tracing
+echo ':mod:enlnet' > $T/set_ftrace_filter; echo function > $T/current_tracer
+ping -c1 -W2 10.9.0.2 >/dev/null
+grep enlnet_ $T/trace | head -6
+check ftrace grep -q enlnet_poll $T/trace
+echo nop > $T/current_tracer
+
+for i in 1 2 3 4; do ping -f -q -c 3000 -s 1200 10.9.0.2 >/tmp/flood$i 2>&1 & done; sleep 30 & wait $!
+for i in 1 2 3 4; do grep -h 'packets transmitted' /tmp/flood$i; done
+check concurrent-flood sh -c "cat /tmp/flood? | grep -c ' 0% packet loss' | grep -qx 4"
+
+echo 0 > /sys/module/enlnet/parameters/rx_queue_len
+check queue-full-drops sh -c '! ping -c2 -W1 10.9.0.2'
+echo 256 > /sys/module/enlnet/parameters/rx_queue_len
+run ethtool -S enl1
+run ip -s link show enl0
+check queue-full-counted sh -c "ip netns exec peer ethtool -S enl1 | grep -Eq 'rx_queue_full: [1-9]'"
+check queue-recovers ping -c2 -W2 10.9.0.2
+
+ip -n peer link set enl1 down; sleep 1
+check carrier-follows-peer sh -c 'ip link show enl0 | grep -q NO-CARRIER'
+ip -n peer link set enl1 up; sleep 2
+ip -n peer -6 addr add fd09::2/64 dev enl1 nodad 2>/dev/null
+check link-recovers ping -c2 -W3 10.9.0.2
+
+ping -f -q 10.9.0.2 >/dev/null 2>&1 & P=$!; sleep 1
+check remove-under-traffic rmmod enlnet
+kill $P 2>/dev/null
+n=0; while [ $n -lt 30 ]; do insmod /enlnet.ko && ip link set enl0 up && ip link set enl1 up && rmmod enlnet || break; n=$((n+1)); done
+check reload-30x test $n = 30
+check kernel-clean sh -c "! dmesg | grep -E 'WARNING:|BUG[: ]|Oops|Call trace'"
+
+echo "## injected out-of-bounds write (expected report below)"
+insmod /enlnet.ko; ip netns del peer; up
+echo 1 > /sys/module/enlnet/parameters/inject_oob
+ping -c1 -W2 10.9.0.2 >/dev/null
+dmesg | grep -A14 -E 'Redzone overwritten' | head -30
+check slub-debug-catches-oob sh -c "dmesg | grep -q 'Redzone overwritten'"
+echo "GUEST-DONE"
+poweroff -f
