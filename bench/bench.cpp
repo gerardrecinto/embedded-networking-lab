@@ -7,6 +7,7 @@
 #include "../tests/frames.hpp"
 
 #include <algorithm>
+#include <numeric>
 #include <cstdio>
 #include <sys/eventfd.h>
 #include <sys/resource.h>
@@ -88,8 +89,9 @@ int main()
         v = secs(t) * 1e6;
     }
     std::sort(us.begin(), us.end());
-    std::printf("  \"tcp_echo_us\": {\"samples\": %d, \"p50\": %.1f, \"p90\": %.1f, \"p99\": %.1f, \"p999\": %.1f},\n",
-                kSamples, us[kSamples / 2], us[kSamples * 9 / 10], us[kSamples * 99 / 100], us[kSamples * 999 / 1000]);
+    std::printf("  \"tcp_echo_us\": {\"samples\": %d, \"rps\": %.0f, \"p50\": %.1f, \"p90\": %.1f, \"p95\": %.1f, \"p99\": %.1f, \"p999\": %.1f},\n",
+                kSamples, kSamples * 1e6 / std::accumulate(us.begin(), us.end(), 0.0), us[kSamples / 2], us[kSamples * 9 / 10],
+                us[kSamples * 95 / 100], us[kSamples * 99 / 100], us[kSamples * 999 / 1000]);
     std::vector<double> rec(200);
     for (double &v : rec) {
         c.reset();
@@ -100,7 +102,8 @@ int main()
         v = secs(t) * 1e6;
     }
     std::sort(rec.begin(), rec.end());
-    std::printf("  \"reconnect_us\": {\"samples\": 200, \"p50\": %.1f, \"p99\": %.1f},\n", rec[100], rec[198]);
+    std::printf("  \"reconnect_us\": {\"samples\": 200, \"rps\": %.0f, \"p50\": %.1f, \"p95\": %.1f, \"p99\": %.1f},\n",
+                200 * 1e6 / std::accumulate(rec.begin(), rec.end(), 0.0), rec[100], rec[190], rec[198]);
     c.reset();
     const std::uint64_t one = 1;
     if (write(stop.get(), &one, sizeof(one)) != 8)
