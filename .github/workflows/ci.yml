@@ -50,6 +50,8 @@ jobs:
           sudo modprobe sch_netem
       - run: make docker-scenarios
       - if: always()
+        run: sudo chown -R "$USER" results || true # written by root
+      - if: always()
         uses: actions/upload-artifact@v4
         with: { name: scenarios, path: results/ }
   secrets:
