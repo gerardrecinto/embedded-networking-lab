@@ -52,7 +52,7 @@ jobs:
       - if: always()
         run: sudo chown -R "$USER" results || true # written by root
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with: { name: scenarios, path: results/ }
   qemu-guest:
     runs-on: ubuntu-24.04-arm
@@ -63,7 +63,7 @@ jobs:
       - if: always()
         run: sudo chown -R "$USER" results || true # written by root
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with: { name: qemu, path: results/ }
   kernel-module-and-wifi:
     runs-on: ubuntu-24.04 # a throwaway VM: safe place to load modules
@@ -78,7 +78,7 @@ jobs:
       - if: always()
         run: sudo chown -R "$USER" results || true # written by root
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with: { name: kmod-wifi, path: results/ }
   bench:
     runs-on: ubuntu-24.04
@@ -98,7 +98,7 @@ jobs:
           else
             echo "base has no benchmark yet, nothing to compare"
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: bench, path: results/bench.json }
   secrets:
     runs-on: ubuntu-24.04
@@ -116,5 +116,5 @@ jobs:
         with: { path: results, merge-multiple: true }
       - run: python3 scripts/evidence.py
         env: { NEEDS: "${{ toJSON(needs) }}" }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: evidence, path: results/ }
